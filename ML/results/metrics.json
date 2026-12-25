@@ -1,0 +1,259 @@
+{
+ "made_at": "2026-12-25 17:00 UTC",
+ "tests": [
+  {
+   "title": "Windows and Linux together (whole engine)",
+   "about": "One answer per address. Linux: 38 attackers, 42 normal. Windows: 5 attackers, 4 normal.",
+   "tp": 42,
+   "fn": 1,
+   "fp": 1,
+   "tn": 45,
+   "precision": 0.9767441860465116,
+   "recall": 0.9767441860465116,
+   "f1": 0.9767441860465116,
+   "accuracy": 0.9775280898876404,
+   "false_alarm_rate": 0.021739130434782608,
+   "limits": "There are few Windows examples, because public recordings of normal Windows logins are rare.",
+   "by_system": {
+    "Linux": {
+     "title": "Linux",
+     "about": "",
+     "tp": 37,
+     "fn": 1,
+     "fp": 1,
+     "tn": 41,
+     "precision": 0.9736842105263158,
+     "recall": 0.9736842105263158,
+     "f1": 0.9736842105263158,
+     "accuracy": 0.975,
+     "false_alarm_rate": 0.023809523809523808,
+     "limits": ""
+    },
+    "Windows": {
+     "title": "Windows",
+     "about": "",
+     "tp": 5,
+     "fn": 0,
+     "fp": 0,
+     "tn": 4,
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "accuracy": 1.0,
+     "false_alarm_rate": 0.0,
+     "limits": ""
+    }
+   }
+  },
+  {
+   "title": "Login model",
+   "about": "Random Forest, threshold 0.7, on addresses and users hidden from training.",
+   "tp": 3602,
+   "fn": 253,
+   "fp": 5,
+   "tn": 7480,
+   "precision": 0.9986138064873856,
+   "recall": 0.9343709468223087,
+   "f1": 0.9654248190833556,
+   "accuracy": 0.9772486772486773,
+   "false_alarm_rate": 0.0006680026720106881,
+   "limits": "The SSH labels come from our own rule (50 or more failures and never a success). The normal logins come mostly from a different public dataset (RBA)."
+  },
+  {
+   "title": "Anomaly model",
+   "about": "Isolation Forest trained only on normal logins. It never saw an attack.",
+   "tp": 3284,
+   "fn": 571,
+   "fp": 42,
+   "tn": 7443,
+   "precision": 0.9873722188815394,
+   "recall": 0.8518806744487678,
+   "f1": 0.9146358445898899,
+   "accuracy": 0.9459435626102293,
+   "false_alarm_rate": 0.0056112224448897794,
+   "limits": "It misses single-attempt minutes, so it is only used as a second opinion."
+  },
+  {
+   "title": "DNS theft model",
+   "about": "Each company was tested by a model trained only on the other companies.",
+   "tp": 3301,
+   "fn": 9,
+   "fp": 0,
+   "tn": 26676,
+   "precision": 1.0,
+   "recall": 0.9972809667673715,
+   "f1": 0.9986386325820602,
+   "accuracy": 0.9996998599346362,
+   "false_alarm_rate": 0.0,
+   "limits": "The AIT data comes from a testbed with simulated employees and one tunnelling tool, so other tools may look different."
+  }
+ ],
+ "thresholds": [
+  {
+   "threshold": 0.3,
+   "tp": 3855,
+   "fn": 0,
+   "fp": 1615,
+   "tn": 5870
+  },
+  {
+   "threshold": 0.5,
+   "tp": 3627,
+   "fn": 228,
+   "fp": 27,
+   "tn": 7458
+  },
+  {
+   "threshold": 0.7,
+   "tp": 3602,
+   "fn": 253,
+   "fp": 5,
+   "tn": 7480
+  },
+  {
+   "threshold": 0.8,
+   "tp": 3602,
+   "fn": 253,
+   "fp": 5,
+   "tn": 7480
+  },
+  {
+   "threshold": 0.9,
+   "tp": 3602,
+   "fn": 253,
+   "fp": 5,
+   "tn": 7480
+  }
+ ],
+ "drift": {
+  "slow_attackers": 3,
+  "caught_by_model": 2,
+  "caught_by_rules": 0,
+  "caught_by_either": 2
+ },
+ "coverage": [
+  {
+   "title": "SSH brute force",
+   "origin": "Loghub OpenSSH, real server log",
+   "expected": [
+    "T1110.001"
+   ],
+   "found": [
+    "T1110.001"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Changed attack: slow guessing",
+   "origin": "Loghub OpenSSH, real server log",
+   "expected": [
+    "T1110.001",
+    "T1110.003"
+   ],
+   "found": [
+    "T1110.001",
+    "T1110.003"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Linux break-in: web server to root",
+   "origin": "AIT Log Data Set V2.0 (Santos), labelled testbed attack",
+   "expected": [
+    "T1003.008",
+    "T1078.003"
+   ],
+   "found": [
+    "T1003.008",
+    "T1078.003"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Data theft through DNS",
+   "origin": "AIT Log Data Set V2.0 (Santos), labelled testbed attack",
+   "expected": [
+    "T1071.004"
+   ],
+   "found": [
+    "T1071.004"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Company breach: three techniques",
+   "origin": "AIT Log Data Set V2.0 (Fox), labelled testbed attack",
+   "expected": [
+    "T1003.008",
+    "T1071.004",
+    "T1078.003"
+   ],
+   "found": [
+    "T1003.008",
+    "T1071.004",
+    "T1078.003"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Windows domain takeover",
+   "origin": "OTRF Security-Datasets, one recorded lab attack",
+   "expected": [
+    "T1021",
+    "T1110.003",
+    "T1558.003"
+   ],
+   "found": [
+    "T1021",
+    "T1110.001",
+    "T1110.003",
+    "T1558.003"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Cisco router takeover",
+   "origin": "Splunk attack_data, one recorded lab attack",
+   "expected": [
+    "T1136.001",
+    "T1602.002"
+   ],
+   "found": [
+    "T1136.001",
+    "T1602.002"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Log4Shell on a web server",
+   "origin": "OTRF Security-Datasets, recorded lab attack",
+   "expected": [
+    "T1059.004"
+   ],
+   "found": [
+    "T1059.004"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Windows hidden autostart",
+   "origin": "OTRF Security-Datasets, two recorded lab attacks",
+   "expected": [
+    "T1546.003",
+    "T1547.001"
+   ],
+   "found": [
+    "T1546.003",
+    "T1547.001"
+   ],
+   "ok": true
+  },
+  {
+   "title": "Normal activity (false alarm test)",
+   "origin": "AIT Log Data Set V2.0 (Shaw), normal traffic",
+   "expected": [],
+   "found": [],
+   "ok": true
+  }
+ ]
+}

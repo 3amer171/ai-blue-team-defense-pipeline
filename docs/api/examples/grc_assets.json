@@ -1,0 +1,57 @@
+[
+  {
+    "asset_id": "AST-DC01",
+    "hostname": "DC01",
+    "ip_or_url": "10.10.0.10",
+    "criticality_tier": 1,
+    "mtd_minutes": 30,
+    "rpo_minutes": 15,
+    "applicable_standards": [
+      "ISO 27001",
+      "NIST SP 800-53"
+    ],
+    "owner": "IT Infrastructure",
+    "kind": "Windows AD server"
+  },
+  {
+    "asset_id": "AST-WEB01",
+    "hostname": "linux-web01",
+    "ip_or_url": "172.28.0.20",
+    "criticality_tier": 2,
+    "mtd_minutes": 120,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "PCI-DSS",
+      "GDPR"
+    ],
+    "owner": "E-commerce",
+    "kind": "Linux web server"
+  },
+  {
+    "asset_id": "AST-SHOP",
+    "hostname": "shop-app",
+    "ip_or_url": "http://shop.lab.local",
+    "criticality_tier": 2,
+    "mtd_minutes": 120,
+    "rpo_minutes": 30,
+    "applicable_standards": [
+      "PCI-DSS",
+      "Egypt PDPL"
+    ],
+    "owner": "E-commerce",
+    "kind": "Web application"
+  },
+  {
+    "asset_id": "AST-FS01",
+    "hostname": "FS01",
+    "ip_or_url": "10.10.0.40",
+    "criticality_tier": 2,
+    "mtd_minutes": 240,
+    "rpo_minutes": 60,
+    "applicable_standards": [
+      "ISO 27001"
+    ],
+    "owner": "Finance",
+    "kind": "Windows file server"
+  }
+]

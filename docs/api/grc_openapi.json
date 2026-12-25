@@ -1,0 +1,275 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Mock GRC",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/v1/assets/profile": {
+   "get": {
+    "summary": "Assets",
+    "operationId": "assets_api_v1_assets_profile_get",
+    "parameters": [
+     {
+      "name": "x-service-token",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Service-Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/incidents": {
+   "post": {
+    "summary": "Incident",
+    "operationId": "incident_api_v1_incidents_post",
+    "parameters": [
+     {
+      "name": "x-service-token",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Service-Token"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Incident"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Incidents",
+    "operationId": "incidents_api_v1_incidents_get",
+    "parameters": [
+     {
+      "name": "x-service-token",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "default": "",
+       "title": "X-Service-Token"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Incident": {
+    "properties": {
+     "incident_id": {
+      "type": "string",
+      "minLength": 3,
+      "title": "Incident Id"
+     },
+     "exercise_run_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Exercise Run Id"
+     },
+     "target_asset": {
+      "type": "string",
+      "title": "Target Asset"
+     },
+     "mitre_technique_id": {
+      "type": "string",
+      "pattern": "^T\\d{4}(\\.\\d{3})?$",
+      "title": "Mitre Technique Id"
+     },
+     "mttd_sec": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mttd Sec"
+     },
+     "mttc_sec": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mttc Sec"
+     },
+     "mttr_sec": {
+      "anyOf": [
+       {
+        "type": "number",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mttr Sec"
+     },
+     "containment_action": {
+      "type": "string",
+      "title": "Containment Action"
+     },
+     "residual_status": {
+      "type": "string",
+      "title": "Residual Status"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "incident_id",
+     "exercise_run_id",
+     "target_asset",
+     "mitre_technique_id",
+     "mttd_sec",
+     "mttc_sec",
+     "mttr_sec",
+     "containment_action",
+     "residual_status"
+    ],
+    "title": "Incident"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}

@@ -1,0 +1,12 @@
+{
+  "finding_id": "SAMPLE-RED-001",
+  "exercise_run_id": "EX-SAMPLE-01",
+  "target_asset": "AST-SHOP",
+  "cwe_id": "CWE-89",
+  "stride_category": "Tampering",
+  "mitre_technique_id": "T1190",
+  "cvss_vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+  "exploit_status": "verified",
+  "verified_poc": {"method": "GET", "path": "/products/search", "params": {"q": "' OR '1'='1"}},
+  "chain": ["SAMPLE-RED-001"]
+}

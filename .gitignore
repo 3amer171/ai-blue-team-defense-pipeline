@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.pytest_cache/
+ML/data/raw/SSH.log
+ML/data/raw/ait/
+career/
+report/
+# early practice files, not used by the platform
+ML/data_prep/make_data.py
+ML/data/processed/logins_generated.csv

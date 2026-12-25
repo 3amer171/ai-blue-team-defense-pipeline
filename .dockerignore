@@ -1,0 +1,6 @@
+.git
+docs
+.env
+ML/data/raw/SSH.log
+ML/data/raw/ait
+**/__pycache__

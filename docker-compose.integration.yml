@@ -1,0 +1,8 @@
+# Optional, to connect the Red Team and GRC projects. Set MODE=integrated and GRC_URL in .env first.
+#   docker compose -f docker-compose.yml -f docker-compose.integration.yml up -d
+services:
+  collector:
+    networks: [inside, front]           # Red Team sends logs and findings here
+    ports: ["8001:8000", "5514:5514/udp"]
+  soar:
+    networks: [inside, front]           # incidents go out to GRC

