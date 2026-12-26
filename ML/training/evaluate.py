@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 
 import joblib
 
-sys.path[:0] = ["/app", "detection"]
+sys.path[:0] = ["/app", "detection", "training"]
 from rules import check_rules
 from services.common.login_features import behaviour
 from services.common.parsers import event_id, parse
@@ -58,17 +58,43 @@ def logins():
 
 
 def dns():
-    from sklearn.ensemble import RandomForestClassifier
-    names = ["queries", "unique_subdomains", "avg_length", "avg_entropy", "digit_ratio", "txt_ratio"]
-    rows, truth, answer = read("data/processed/dns_real.csv"), [], []
-    for company in sorted({r["company"] for r in rows}):
-        known, new = [r for r in rows if r["company"] != company], [r for r in rows if r["company"] == company]
-        m = RandomForestClassifier(n_estimators=100, max_depth=6, min_samples_leaf=5, class_weight="balanced", random_state=1, n_jobs=2)
-        m.fit([[float(r[n]) for n in names] for r in known], [int(r["label"]) for r in known])
-        truth += [r["label"] == "1" for r in new]
-        answer += list(m.predict([[float(r[n]) for n in names] for r in new]) == 1)
-    return result("DNS theft model", "Each company was tested by a model trained only on the other companies.", truth, answer,
-                  "The AIT data comes from a testbed with simulated employees and one tunnelling tool, so other tools may look different.")
+    """Attacks: each tool is judged by a model that never saw it. Normal: hidden traffic judged by the live model."""
+    from train_dns import load, unseen_tools
+    tools = unseen_tools()
+    x, y, group, exam = load()
+    normal = exam & (y == 0)
+    alarm = joblib.load("models/dns_model.joblib").predict_proba(x[normal])[:, 1] >= 0.7
+    caught, n = sum(c for _, c, _ in tools), sum(n for _, _, n in tools)
+    r = result("DNS theft model, on tools it never saw", f"{len(tools)} real tools. Each one was hidden from training, then used as the exam.",
+               [True] * n + [False] * len(alarm), [True] * caught + [False] * (n - caught) + list(alarm),
+               "Attacks were recorded in labs with real tools. Normal traffic comes from other networks than the attacks. Cobalt Strike, dns2tcp and dnsteal are the hardest when hidden.")
+    r["by_tool"] = {t: {"caught": c, "of": n} for t, c, n in tools}
+    r["false_by_kind"] = {str(k): {"alarms": int(alarm[group[normal] == k].sum()), "of": int((group[normal] == k).sum())} for k in sorted(set(group[normal]))}
+    return r
+
+
+def honeynet():
+    """Real internet attackers on about 50 decoy servers. Only the three days that were NOT used to choose the daily limit."""
+    import numpy as np
+    rows = [r for r in read("data/processed/ssh_new.csv") if r["day"] not in ("2019-05-18", "2019-08-10")]
+    x = np.array([[int(r[f]) for f in FEATURES] for r in rows])
+    model = joblib.load("models/login_model.joblib").predict_proba(x)[:, 1] >= 0.7
+    odd = (x[:, 0] >= 5) & (joblib.load("models/anomaly_model.joblib").predict([behaviour(*v) for v in x]) == -1)
+    who = defaultdict(lambda: [0, False])
+    for r, a in zip(rows, model | odd | ((x[:, 1] >= 5) & (x[:, 0] >= 5))):
+        who[r["day"], r["ip"]][0] += int(r["failed_logins"]); who[r["day"], r["ip"]][1] |= bool(a)
+    days = defaultdict(lambda: [0, 0])                       # normal people, per day: does the daily limit bother them?
+    for r in read("data/raw/rba_logins.csv"):
+        if r["attack_ip"] != "True" and r["user"] != "-4324475583306591935":
+            days[r["user"], r["time"][:10]][r["success"] == "True"] += 1
+    out = {}
+    for limit in (20, 8):
+        groups = {}
+        for name, low, high in (("1-4 guesses", 1, 5), ("5-19 guesses", 5, 20), ("20+ guesses", 20, 10**9)):
+            mine = [v for v in who.values() if low <= v[0] < high]
+            groups[name] = {"caught": sum(a or n >= limit for n, a in mine), "of": len(mine)}
+        out[str(limit)] = {"attackers": groups, "false_alarms": sum(f >= limit and g <= 0.2 * f for f, g in days.values()), "normal_days": len(days)}
+    return out
 
 
 def windows_and_linux():
@@ -117,7 +143,7 @@ def coverage():
     expected = {"ssh_brute_force": ["T1110.001"], "slow_attack": ["T1110.001", "T1110.003"], "linux_break_in": ["T1003.008", "T1078.003"], "dns_theft": ["T1071.004"], "company_breach": ["T1003.008", "T1071.004", "T1078.003"],
                 "windows_domain": ["T1021", "T1110.003", "T1558.003"], "router_takeover": ["T1136.001", "T1602.002"], "log4shell": ["T1059.004"], "windows_persistence": ["T1546.003", "T1547.001"], "normal_day": []}
     engine, rows = Engine("."), []
-    for key, rec in json.load(open("../services/replay/recordings.json", encoding="utf-8")).items():
+    for key, rec in json.load(open("/app/services/replay/recordings.json", encoding="utf-8")).items():
         engine.forget()
         found, logs, start = set(), rec["logs"], datetime(2026, 12, 1, tzinfo=timezone.utc)
         for x in logs:
@@ -132,10 +158,10 @@ def coverage():
 
 
 if __name__ == "__main__":
-    with ProcessPoolExecutor(4) as pool:                     # four independent tests at the same time
-        a, b, c, cov = pool.submit(logins), pool.submit(dns), pool.submit(windows_and_linux), pool.submit(coverage)
-        (tests, sweep, drift), d, w = a.result(), b.result(), c.result()
-    out = {"made_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "tests": [w, tests[0], tests[1], d], "thresholds": sweep, "drift": drift, "coverage": cov.result()}
+    with ProcessPoolExecutor(5) as pool:                     # five independent tests at the same time
+        a, c, cov, net = pool.submit(logins), pool.submit(windows_and_linux), pool.submit(coverage), pool.submit(honeynet)
+        (tests, sweep, drift), d, w = a.result(), dns(), c.result()
+    out = {"made_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "tests": [w, tests[0], tests[1], d], "thresholds": sweep, "drift": drift, "honeynet": net.result(), "coverage": cov.result()}
     os.makedirs("results", exist_ok=True)
     json.dump(out, open("results/metrics.json", "w"), indent=1)
     for t in out["tests"]:
@@ -143,3 +169,4 @@ if __name__ == "__main__":
     for c in out["coverage"]:
         print("ok " if c["ok"] else "DIFFERENT", c["title"], c["found"])
     print("Windows:", {k: w["by_system"]["Windows"][k] for k in ("tp", "fn", "fp", "tn")}, "| Slow attackers:", drift)
+    print("Honeynet attackers, old and new daily limit:", out["honeynet"])

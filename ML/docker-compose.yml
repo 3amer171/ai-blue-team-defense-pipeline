@@ -18,6 +18,12 @@ services:                    # press them in this order, one at a time
   make-dns-real:
     <<: *common
     command: python data_prep/make_dns_real.py
+  make-ssh-new:
+    <<: *common
+    command: python data_prep/make_ssh_new.py
+  make-dns-new:
+    <<: *common
+    command: python data_prep/make_dns_new.py
   train-model:
     <<: *common
     command: python training/train.py

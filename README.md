@@ -65,6 +65,9 @@ Logs -> Collector -> Database -> Detector -> Triage (local AI writes a summary)
 | [Loghub OpenSSH](https://github.com/logpai/loghub) | Login models, replay | Real server log |
 | [RBA login dataset](https://github.com/das-group/rba-dataset) | Normal logins | Created by its authors from the behaviour of a real login service |
 | [AIT Log Data Set V2.0](https://zenodo.org/records/5789064) (CC BY-NC-SA 4.0) | DNS model, Linux break-in | Test lab with simulated staff and real attack tools |
+| [GraphTunnel DNS recordings](https://github.com/ggyggy666/DNS-Tunnel-Datasets) | DNS model | Real tunnelling tools recorded in a lab, and queries for popular domains |
+| [DNS tunnelling recordings, "fusing" paper](https://github.com/Utah1A/DNS-tunnelling-detection-by-fusing-encoding-feature-and-behavioral-feature) | DNS model | Real tunnelling tools recorded in a lab, and three days of normal network traffic |
+| [CyberLab honeynet](https://zenodo.org/records/3687527) (CC BY 4.0), 5 days | Choosing and testing the daily failure limit | Real internet attackers on about 50 decoy servers |
 | [Splunk attack_data](https://github.com/splunk/attack_data) | Windows evaluation, Cisco router takeover, ARP theft | Recorded lab attacks |
 | [OTRF Security-Datasets](https://github.com/OTRF/Security-Datasets) | Windows domain takeover, WMI, registry, Log4Shell | Recorded lab attacks |
 | [Elastic integrations](https://github.com/elastic/integrations) | Checking that FortiGate and Cisco logs can be read | Sample device logs |
@@ -78,21 +81,27 @@ Each model was tested on addresses, users or companies it never saw in training.
 |---|---|---|---|---|
 | Login model | 3,602 | 253 | 5 | 7,480 |
 | Anomaly model (never saw an attack) | 3,284 | 571 | 42 | 7,443 |
-| DNS theft model | 3,301 | 9 | 0 | 26,676 |
-| Whole engine, Windows and Linux together | 42 | 1 | 1 | 45 |
+| DNS theft model, on tools hidden from training | 15,870 | 5,414 | 52 | 60,510 |
+| Whole engine, Windows and Linux together | 43 | 0 | 1 | 45 |
 
 All nine attack recordings raise the expected ATT&CK techniques, and the normal recording raises no alert. The rules were written with these recordings available, so this shows coverage, not accuracy on unknown attacks.
 
-No model was trained on an attack shown in the replays. The login models never saw the replayed SSH attackers. The DNS model learned from two companies (russellmitchell, wheeler), and the DNS replays use three others (santos, fox, shaw): on those it caught 1,349 of 1,349 with no false alarms.
+No model was trained on an attack shown in the replays. The login models never saw the replayed SSH attackers. The DNS replays use three companies (santos, fox, shaw) that the DNS model never saw: on those it caught 1,349 of 1,349, with 8 false alarms in 15,537 normal rows.
 
-To train again: `cd ML`, then `docker compose run --rm train-model` (also `train-anomaly`, `train-dns`). The prepared training tables are included. `evaluate` and rebuilding the tables also need the original OpenSSH and AIT logs in `ML/data/raw`, which are too large for GitHub.
+The DNS exam is strict: each of 12 tools is hidden from training and then used as the test. The older model, trained on one tool, caught 20% of the rows from the 11 new tools. The new training catches 70% of them while they are hidden. Hardest when hidden: dns2tcp (49%), Cobalt Strike (56%) and iodine (60%). The final model trains on all 12.
+
+Real SSH attackers from the honeynet, on three days that were not used for tuning: of 1,550 attackers with 5 or more guesses in a day, 1,491 are caught (1,352 with the old limit of 20 failures a day, now 8). Attackers with 1 to 4 guesses look like typing mistakes, and only 242 of 2,215 are caught.
+
+To train again: `cd ML`, then `docker compose run --rm train-model` (also `train-anomaly`, `train-dns`). The prepared training tables are included. `evaluate` and rebuilding the tables also need the original recordings in `ML/data/raw`, which are too large for GitHub.
 
 ## Known limits
 
 - The devices are simulated. The re-test proves that the rule is active there, not that a live attacker was stopped on real hardware.
 - The SSH attack labels come from our own rule: 50 or more failures and never a success. Attack and normal logins also come mostly from different datasets, so real-world results may be lower.
 - The Windows part of the mixed test is very small: 5 attacker entries and 4 normal ones. Two of the attacker entries are the same machine, seen once by name and once by address.
-- The stealth test has only 3 slow attackers. The login model caught 2.
+- The stealth test has only 3 slow attackers. The login model caught 2, and the daily limit caught the third.
+- DNS attacks were recorded in labs, and normal DNS traffic comes from other networks than the attacks. A new tool that looks like normal traffic can still be missed.
+- Every login on a decoy server is an attack, so a password the decoy accepted is counted as a failed guess.
 - FortiGate and Cisco parsing is checked with public recorded and sample logs, not with our own devices.
 - The replay keeps the original logs and their order, but changes their times and speed. "Company breach" joins two recordings from one company.
 - The slow-guessing replay is sent quickly with its original times, so its detection time looks longer than it was.

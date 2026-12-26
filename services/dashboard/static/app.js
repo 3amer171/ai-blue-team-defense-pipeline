@@ -292,7 +292,13 @@ const pages = {
     return [h("h1", {}, "How well detection works"), h("p", {className: "soft"}, "All numbers come from public datasets, on rows the tested model did not see in training. No attack was written by hand. Made " + m.made_at + "."),
       m.coverage ? h("div", {className: "card"}, h("h2", {}, "Attack recordings"), h("p", {}, "Each recording was played through the whole engine. The rules for these attacks were written with the recordings available, so this shows coverage, not accuracy on unknown attacks."), Table(["Recording", "Expected", "Found", "Result"], m.coverage.map(c => Row([c.title, c.expected.join(", ") || "no alert", c.found.join(", ") || "no alert", c.ok ? Tag("as expected", "good") : Tag("different", "bad")])))) : null,
       h("div", {className: "two"}, m.tests.map(t => h("div", {className: "card"}, h("h2", {}, t.title), h("p", {}, t.about), Matrix(t), h("p", {className: "small soft"}, `Accuracy ${pct(t.accuracy)}, precision ${pct(t.precision)}, recall ${pct(t.recall)}, F1 ${pct(t.f1)}, false alarm rate ${(100 * t.false_alarm_rate).toFixed(2)}%`), t.limits ? h("p", {className: "small"}, "Limit: " + t.limits) : null))),
-      h("div", {className: "card"}, h("h2", {}, "Choosing the login threshold"), Table(["Threshold", "Attacks caught", "Missed", "False alarms"], m.thresholds.map(t => Row([t.threshold, t.tp, t.fn, t.fp]))))];
+      h("div", {className: "card"}, h("h2", {}, "Choosing the login threshold"), Table(["Threshold", "Attacks caught", "Missed", "False alarms"], m.thresholds.map(t => Row([t.threshold, t.tp, t.fn, t.fp])))),
+      h("div", {className: "two"},
+        h("div", {className: "card"}, h("h2", {}, "DNS theft tools the model never saw"), h("p", {}, "Each tool was hidden from training, then used as the exam."),
+          Table(["Tool", "Caught"], m.tests.filter(t => t.by_tool).flatMap(t => Object.entries(t.by_tool).map(([k, v]) => Row([k, pct(v.caught / v.of)]))))),
+        m.honeynet ? h("div", {className: "card"}, h("h2", {}, "Real attackers on decoy servers"), h("p", {}, "SSH attackers from the internet, by how many guesses they made in a day."),
+          Table(["Guesses", "Limit of 20 a day", "Limit of 8 a day"], Object.keys(m.honeynet["8"].attackers).map(k => Row([k, ...["20", "8"].map(l => { const v = m.honeynet[l].attackers[k]; return `${v.caught} of ${v.of}`; })]))),
+          h("p", {className: "small soft"}, `With the limit of 8, ${m.honeynet["8"].false_alarms} of ${m.honeynet["8"].normal_days.toLocaleString()} normal user days would raise an alert for a person to check.`)) : null)];
   },
   async admin() {
     const [d, up] = await Promise.all([api("admin"), api("services")]);

@@ -3,4 +3,5 @@ docs
 .env
 ML/data/raw/SSH.log
 ML/data/raw/ait
+ML/data/raw/new
 **/__pycache__

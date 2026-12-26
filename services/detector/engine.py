@@ -19,7 +19,7 @@ NAMES = {"failed_logins": "failed logins", "different_users": "different users",
          "queries": "DNS queries in 5 minutes", "unique_subdomains": "different subdomains", "avg_length": "average name length",
          "avg_entropy": "name randomness", "digit_ratio": "share of digits", "txt_ratio": "share of TXT/NULL/CNAME queries"}
 # ---- thresholds you can tune and defend ----
-SPRAY_USERS, DAILY_FAILS, SUCCESS_RATIO = 5, 20, 0.2
+SPRAY_USERS, DAILY_FAILS, SUCCESS_RATIO = 5, 8, 0.2     # 8 failures a day: chosen on two honeynet days, checked on three others
 SLOW_FAILS, SLOW_IPS = 10, 4                    # slow attack: many IPs share the guessing on one account
 KERB_SERVICES, LATERAL_HOSTS = 3, 3
 SHELLS = ("/bin/sh", "/bin/bash", "-exec", "visudo", "chmod +s", "chmod u+s")

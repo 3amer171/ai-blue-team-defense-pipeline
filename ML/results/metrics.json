@@ -1,31 +1,31 @@
 {
- "made_at": "2026-12-25 17:00 UTC",
+ "made_at": "2026-12-26 14:40 UTC",
  "tests": [
   {
    "title": "Windows and Linux together (whole engine)",
    "about": "One answer per address. Linux: 38 attackers, 42 normal. Windows: 5 attackers, 4 normal.",
-   "tp": 42,
-   "fn": 1,
+   "tp": 43,
+   "fn": 0,
    "fp": 1,
    "tn": 45,
-   "precision": 0.9767441860465116,
-   "recall": 0.9767441860465116,
-   "f1": 0.9767441860465116,
-   "accuracy": 0.9775280898876404,
+   "precision": 0.9772727272727273,
+   "recall": 1.0,
+   "f1": 0.9885057471264368,
+   "accuracy": 0.9887640449438202,
    "false_alarm_rate": 0.021739130434782608,
    "limits": "There are few Windows examples, because public recordings of normal Windows logins are rare.",
    "by_system": {
     "Linux": {
      "title": "Linux",
      "about": "",
-     "tp": 37,
-     "fn": 1,
+     "tp": 38,
+     "fn": 0,
      "fp": 1,
      "tn": 41,
-     "precision": 0.9736842105263158,
-     "recall": 0.9736842105263158,
-     "f1": 0.9736842105263158,
-     "accuracy": 0.975,
+     "precision": 0.9743589743589743,
+     "recall": 1.0,
+     "f1": 0.9870129870129869,
+     "accuracy": 0.9875,
      "false_alarm_rate": 0.023809523809523808,
      "limits": ""
     },
@@ -74,18 +74,86 @@
    "limits": "It misses single-attempt minutes, so it is only used as a second opinion."
   },
   {
-   "title": "DNS theft model",
-   "about": "Each company was tested by a model trained only on the other companies.",
-   "tp": 3301,
-   "fn": 9,
-   "fp": 0,
-   "tn": 26676,
-   "precision": 1.0,
-   "recall": 0.9972809667673715,
-   "f1": 0.9986386325820602,
-   "accuracy": 0.9996998599346362,
-   "false_alarm_rate": 0.0,
-   "limits": "The AIT data comes from a testbed with simulated employees and one tunnelling tool, so other tools may look different."
+   "title": "DNS theft model, on tools it never saw",
+   "about": "12 real tools. Each one was hidden from training, then used as the exam.",
+   "tp": 15870,
+   "fn": 5414,
+   "fp": 52,
+   "tn": 60510,
+   "precision": 0.9967340786333375,
+   "recall": 0.7456305205788386,
+   "f1": 0.8530882115787777,
+   "accuracy": 0.9332160398797742,
+   "false_alarm_rate": 0.0008586242198078003,
+   "limits": "Attacks were recorded in labs with real tools. Normal traffic comes from other networks than the attacks. Cobalt Strike, dns2tcp and dnsteal are the hardest when hidden.",
+   "by_tool": {
+    "cobaltstrike": {
+     "caught": 811,
+     "of": 1450
+    },
+    "det": {
+     "caught": 229,
+     "of": 229
+    },
+    "dns-shell": {
+     "caught": 572,
+     "of": 647
+    },
+    "dns2tcp": {
+     "caught": 627,
+     "of": 1270
+    },
+    "dnscat2": {
+     "caught": 2701,
+     "of": 2701
+    },
+    "dnsexfiltrator": {
+     "caught": 201,
+     "of": 202
+    },
+    "dnspot": {
+     "caught": 220,
+     "of": 225
+    },
+    "dnsteal": {
+     "caught": 3229,
+     "of": 3310
+    },
+    "iodine": {
+     "caught": 5942,
+     "of": 9903
+    },
+    "ozymandns": {
+     "caught": 636,
+     "of": 638
+    },
+    "tcp-over-dns": {
+     "caught": 487,
+     "of": 488
+    },
+    "tuns": {
+     "caught": 215,
+     "of": 221
+    }
+   },
+   "false_by_kind": {
+    "campus": {
+     "alarms": 30,
+     "of": 28093
+    },
+    "office": {
+     "alarms": 8,
+     "of": 15537
+    },
+    "top-million": {
+     "alarms": 5,
+     "of": 3370
+    },
+    "wildcard": {
+     "alarms": 9,
+     "of": 13562
+    }
+   }
   }
  ],
  "thresholds": [
@@ -128,8 +196,46 @@
  "drift": {
   "slow_attackers": 3,
   "caught_by_model": 2,
-  "caught_by_rules": 0,
-  "caught_by_either": 2
+  "caught_by_rules": 2,
+  "caught_by_either": 3
+ },
+ "honeynet": {
+  "20": {
+   "attackers": {
+    "1-4 guesses": {
+     "caught": 242,
+     "of": 2215
+    },
+    "5-19 guesses": {
+     "caught": 315,
+     "of": 513
+    },
+    "20+ guesses": {
+     "caught": 1037,
+     "of": 1037
+    }
+   },
+   "false_alarms": 0,
+   "normal_days": 20157
+  },
+  "8": {
+   "attackers": {
+    "1-4 guesses": {
+     "caught": 242,
+     "of": 2215
+    },
+    "5-19 guesses": {
+     "caught": 454,
+     "of": 513
+    },
+    "20+ guesses": {
+     "caught": 1037,
+     "of": 1037
+    }
+   },
+   "false_alarms": 9,
+   "normal_days": 20157
+  }
  },
  "coverage": [
   {

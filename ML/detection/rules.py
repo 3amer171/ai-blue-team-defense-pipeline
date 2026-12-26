@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-DAILY_FAILS = 20
+DAILY_FAILS = 8                         # was 20: real attackers stay quiet (see training/evaluate.py)
 SPRAY_USERS = 5
 
 daily_fails = defaultdict(int)         # memory: failures per IP per day
